@@ -17,7 +17,7 @@ public class Main {
 
     public static StoreMovie store = null;
     public  static Scanner sc= new Scanner(System.in, StandardCharsets.UTF_8);
-    public void main(String[] args) {
+    public static void main(String[] args) {
 
         System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
         try {
@@ -29,6 +29,7 @@ public class Main {
 
         if (store == null) {
             store = new StoreMovie("PeliPlus", "71484", "Parque Caldas", 20000f);
+            store.addEmployees(new Employee(1, 18, "Leonardo", "Palermo", "Empleado", store));
         }
 
         try {
@@ -66,7 +67,11 @@ public class Main {
             break;
             case 6:
             break;
-            case 7:; 
+            case 7:try {
+                FileManager.saveStore(store);
+            } catch (IOException e) {
+                System.out.println("Error:" + e.getMessage());
+            } 
             break;
             default: System.out.println("Entrada inválida");
         };
@@ -80,7 +85,7 @@ public class Main {
     }
 
 
-    public void moviesAdministrationMenu(){
+    public static void moviesAdministrationMenu(){
         int option = 0;
         while(option!= 9){ 
             
@@ -132,7 +137,7 @@ public class Main {
         }
     }
 
-    public void newMovie(){
+    public static void newMovie(){
         boolean back = false;
         while (!back) {
             
@@ -140,8 +145,11 @@ public class Main {
             System.out.println("Ingresa los datos de la película");
             System.out.println();
     
-            System.out.println("Título: ");
+            System.out.println("Título (o dejelo vacio para cancelar): ");
             String title = sc.nextLine();
+            if (title.isBlank()) {
+                return ;
+            }
             store.validateString(title);
     
             System.out.println("Clasificación PEGI: ");
@@ -169,7 +177,7 @@ public class Main {
         }
 }
 
-    public void showCatalog(List<Movie> movies){
+    public static void showCatalog(List<Movie> movies){
         try {
         for(Movie m: movies){
             System.out.println("Título: "+m.getTitle());
@@ -184,14 +192,16 @@ public class Main {
     }
     }
 
-    public void movieSearch(){
+    public static void movieSearch(){
         boolean back = false;
         while (!back) {
             
             try { 
-            System.out.println("Ingresa el título de la película");
+            System.out.println("Ingresa el título de la película (o deje en blaco para cancelar)");
             String title= sc.nextLine();
-    
+            if (title.isBlank()){
+                return ;
+            }
             List<Movie> coincidences = store.searchMoviesByTitle(title, StoreMovie.movieFilter.All);
             showCatalog(coincidences);
             back = true;
@@ -201,7 +211,7 @@ public class Main {
         }
     }
 
-    public void categorySearch(){
+    public static void categorySearch(){
         try{
             System.out.println("\n Ingresa la categoría que deseas filtrar");
             String category=sc.nextLine();
@@ -223,7 +233,7 @@ public class Main {
         } 
     }
 
-    public void availableSearch(){
+    public static void availableSearch(){
         try { 
         var availableMovies=store.filterAvailable(StoreMovie.movieFilter.Available);
         System.out.println("\n Películas disponibles: ");
@@ -237,13 +247,16 @@ public class Main {
         }
     }
 
-    public void searchMovieById(){
+    public static  void searchMovieById(){
         boolean back = false;
         
         while (!back) {
             try{ 
-            System.out.println("\n Ingresa el ID de la película que quieres buscar");
+            System.out.println("\n Ingresa el ID de la película que quieres buscar (o ingrese -1 para cancelar)");
             int id = Integer.parseInt(sc.nextLine());
+            if(id == -1){
+                return ;
+            }
     
             var movie = store.searchMovieById(id);
             System.out.println("\n Resultado de la busqueda:");
@@ -258,13 +271,16 @@ public class Main {
         }
     }
 
-    public void updateMovieData(){
+    public static  void updateMovieData(){
         boolean back = false;
         while (!back) {
             
             try { 
-            System.out.println("\n Ingresa el ID de la película que deseas editar: ");
+            System.out.println("\n Ingresa el ID de la película que deseas editar (o ingrese -1 para cancelar): ");
             int id = Integer.parseInt(sc.nextLine());
+            if(id == -1){
+                return ;
+            }
             store.searchMovieById(id);
     
             System.out.println("\n Ingresa los nuevos datos de la película");
@@ -293,12 +309,15 @@ public class Main {
         }
     }
 
-    public void deleteMovie(){
+    public static  void deleteMovie(){
         boolean back = false;
         while (!back) {
             try { 
-            System.out.println("\n Ingresa el ID de la película a eliminar");
+            System.out.println("\n Ingresa el ID de la película a eliminar (o ingrese -1 para cancelar)");
             int id = Integer.parseInt(sc.nextLine());
+            if(id == -1){
+                return ;
+            }
             var movie = store.searchMovieById(id);
             System.out.println("\n Desea eliminar esta copia específica o todas las copias en el catálogo?");
             System.out.println("\n 1. Esta copia específica");
@@ -327,7 +346,7 @@ public class Main {
         }
     }
     
-    public  void customerAdministranMenu(){
+    public static   void customerAdministranMenu(){
         int option = 0;
         while (option != 7) {
             
@@ -357,6 +376,8 @@ public class Main {
                     break;
                 case 6: consultRents();
                     break;
+                case 7:
+                    return ;
                 default:
                     System.out.println("Entrada invalida");
                     break;
@@ -372,13 +393,20 @@ public class Main {
         }
     }
 
-    public void newCustomer (){
+    public static  void newCustomer (){
         boolean back = false;
         while (!back) {
             try {
-            System.out.println("Ingresar el id");
+            System.out.println("Ingresar el id () o ingrese -1 para cancelar");
             int id = Integer.parseInt(sc.nextLine());
-            store.searchCustomerById(id);
+            if(id == -1){
+                return ;
+            }
+                try {
+                    store.searchCustomerById(id); throw new IllegalArgumentException("Ya existe un cliente con ese ID"); 
+                } catch (IllegalArgumentException e) {
+                    if ((e.getMessage().contains("Ya existe"))) throw e;
+                }
 
             System.out.println("Name: ");
             String name = sc.nextLine();
@@ -405,12 +433,12 @@ public class Main {
         }
     }
 
-    public void showListCustomer(List<Customer> customers){
+    public  static void showListCustomer(List<Customer> customers){
         try{
         for(Customer c: customers){
             System.out.println("Name: " + c.getName() );
             System.out.println("Id: " + c.getIdentificationNumber());
-            System.out.println("Direccion: " + c.getAge());
+            System.out.println("Direccion: " + c.getAddress());
             System.out.println("Numero de alquileres: " + c.getRentalsAcount());
             System.out.println(" ----------------------------- \n ");
             }
@@ -419,7 +447,7 @@ public class Main {
         }
     }
 
-    public void listCustomerMenu(){
+    public  static  void listCustomerMenu(){
         System.out.println("Ingrese un ade las opciones: ");
         System.out.println(" 1: Para los clientes activos");
         System.out.println(" 2: Para todos los cliente ");
@@ -440,7 +468,6 @@ public class Main {
                     break;
                 default:
                     System.out.println(" Vuelva a intentarlo, ingresando una opcion valida");
-                    return;
                 }
             }catch (NumberFormatException e){
                 formatoInvalid();
@@ -451,7 +478,7 @@ public class Main {
         }
     }
     
-    public void searchCustomerMenu(){
+    public static void searchCustomerMenu(){
 
         System.out.println(" Ingrese una de las opciones");
         System.out.println("1: Para buscar por id");
@@ -478,6 +505,8 @@ public class Main {
                         showListCustomer(store.searchCustomersByName(name));
                         back = true;
                         break;
+                    case 0:
+                        return ;
                     default:
                         System.out.println(" Vuelva a intentarlo, ingresando una opcion valida");
                         break;
@@ -490,12 +519,15 @@ public class Main {
         }
     }
 
-    public void updateDataCustomer(){
+    public static void updateDataCustomer(){
         boolean back = false;
         while (!back) {
             try {
-                System.out.println("Ingrese el id de el cliente");
+                System.out.println("Ingrese el id de el cliente (o ingrese -1 para regresar)");
                 int id = Integer.parseInt(sc.nextLine());
+                if (id == -1){
+                    return ;
+                }
                 store.searchCustomerById(id);
     
                 System.out.println("Ingrese el nuevo nombre");
@@ -516,7 +548,6 @@ public class Main {
     
             } catch (NumberFormatException e) {
                 formatoInvalid();
-                return;
             } catch (IllegalArgumentException e) {
                 System.out.println("Error: " + e.getMessage());
             }
@@ -524,14 +555,19 @@ public class Main {
         };
     }   
 
-    public void deleterCustomer(){
+    public static void deleterCustomer(){
         boolean back = false;
         while (!back) {
             
             try {
-                System.out.println("Ingrese el id de el cliente que se va a eliminar");
+                System.out.println("Ingrese el id de el cliente que se va a eliminar (o ingresar -1 para cancelar)");
                 int id = Integer.parseInt(sc.nextLine());
+                if (id == -1){
+                    return ;
+                }
                 store.deleteCustomer(id);
+
+                System.out.println("Cliente eliminado / desactivado con exito");
                 back = true;
     
             } catch (NumberFormatException e) {
@@ -542,13 +578,16 @@ public class Main {
         }
     }
 
-    public void consultRents(){
+    public static void consultRents(){
         boolean back = false;
         while (!back) {
             
             try {
-                System.out.println("Ingrese el id de el cliente");
+                System.out.println("Ingrese el id de el cliente (o -1 para cancelar)");
                 int id = Integer.parseInt(sc.nextLine());
+                if (id == -1) {
+                    return ;
+                }
                 var customer = store.searchCustomerById(id);
                 writerRentals(customer);
                 back = true;
@@ -561,7 +600,7 @@ public class Main {
         }
     }
 
-    public void writerRentals(Customer customers){
+    public static void writerRentals(Customer customers){
         if(customers.getRentings().isEmpty()){
             throw new IllegalArgumentException(" - Este cliente no tiene alquileres registrados");
         }
@@ -570,13 +609,13 @@ public class Main {
             System.out.println(" - Id de alquiler: " + r.getIdRenting());
             System.out.println(" - Titulo de la pelicula: " + r.getMovie().getTitle());
             System.out.println(" - Fecha de el alquiler: " + r.getStartDate());
-            System.out.println(" - Fecha de devolucion: " + r.getReturnLate());
+            System.out.println(" - Fecha de  esperada de devolucion: " + r.getExpectedEndDate());
             System.out.println(" - Estado de el alquiler: " + (r.isState() ? "Activo" : "Devuelto"));
             System.out.println(" ------------------------- ");
         }
     }
 
-    public void rentalsAdministrationMenu() {
+    public static  void rentalsAdministrationMenu() {
     boolean back = false;
 
     while (!back) {
@@ -592,12 +631,19 @@ public class Main {
             int option = Integer.parseInt(sc.nextLine());
                 switch (option) {
                 case 1 : newRenting();
+                break;
                 case 2 : returnMovie();
+                break;
                 case 3 : showListRentals(store.getRentings());
+                break;
                 case 4 : searchRentingMenu();
+                break;
                 case 5 : filterRentingMenu();
+                break;
                 case 0 : back = true;
+                break;
                 default : System.out.println("Ingrese una opción válida");
+                break;
                 }
             } catch (NumberFormatException e) {
             System.out.println("Ingrese el dato en el formato correcto");
@@ -605,7 +651,7 @@ public class Main {
         }
     }
 
-    public void newRenting (){
+    public static  void newRenting (){
         boolean back = false;
         while (!back) {
             try {
@@ -639,7 +685,7 @@ public class Main {
         }
     }
 
-    public void returnMovie(){
+    public static void returnMovie(){
         boolean back = false;
 
         while (!back) {
@@ -672,7 +718,7 @@ public class Main {
         }
     }
 
-    public void showListRentals(List<Renting> rentings){
+    public static void showListRentals(List<Renting> rentings){
         if (rentings == null || rentings.isEmpty()) {
         System.out.println("No hay alquileres para mostrar.");
         return;
@@ -692,14 +738,15 @@ public class Main {
     System.out.println("----------------------------------------");
     }
 
-    public void searchRentingMenu(){
+    public static  void searchRentingMenu(){
         int option = 0 ;
         while (option != 3) {
         System.out.println("\n--- BUSCAR ALQUILER ---");
         System.out.println("1: Buscar por ID de alquiler");
         System.out.println("2: Buscar por nombre del cliente");
-        System.out.println("0: Volver");
+        System.out.println("3: Volver");
         try {
+            option = Integer.parseInt(sc.nextLine());
             switch (option) {
                 case 1: searchRentingByIdUI();
                     
@@ -709,6 +756,7 @@ public class Main {
                     break;
                 case 3:
                     option = 3;
+                    break;
                 default:
                     System.out.println("Ingrese una opcion valida");
                     break;
@@ -720,7 +768,7 @@ public class Main {
         }
     }
 
-    public  void searchRentingByIdUI(){
+    public static  void searchRentingByIdUI(){
         boolean back = false;
         while (!back) {
             try {
@@ -740,7 +788,7 @@ public class Main {
         }
     }
 
-    public void searchRentingByCustomerUI(){
+    public  static void searchRentingByCustomerUI(){
         boolean back = false;
         while (!back) {
             try {
@@ -757,7 +805,7 @@ public class Main {
         }
     }
 
-    public void filterRentingMenu(){
+    public static void filterRentingMenu(){
         boolean back = false;
 
     while (!back) {
@@ -774,13 +822,21 @@ public class Main {
             int option = Integer.parseInt(sc.nextLine());
             switch (option) {
                 case 1 :showListRentals(store.filterActiveRentals());
+                break;
                 case 2 : showListRentals(store.filterInactiveRentals());
+                break;
                 case 3 : showListRentals(store.filterOverdueRentals());
+                break;
                 case 4 : showListRentals(store.filterLaterReturn());
+                break;
                 case 5 : showListRentals(store.searchRentingByEndProximity());
+                break;
                 case 6 : filterRentingByDateUI();
+                break;
                 case 0 : back = true;
+                break;
                 default : System.out.println("Ingrese una opción válida");
+                break;
             }
         } catch (NumberFormatException e) {
             formatoInvalid();
@@ -790,7 +846,7 @@ public class Main {
     }
     }
 
-    public void filterRentingByDateUI() {
+    public static void filterRentingByDateUI() {
     boolean back = false;
 
     while (!back) {
@@ -813,7 +869,7 @@ public class Main {
     }
 }
 
-    public void formatoInvalid (){
+    public static  void formatoInvalid (){
         System.out.println("Vuelva a intentarlo, ingresando los datos en el formato correcto");
     }
 }
