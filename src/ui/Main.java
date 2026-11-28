@@ -58,7 +58,7 @@ public class Main {
             break;
             case 2: customerAdministranMenu();
             break;
-            case 3: 
+            case 3: rentalsAdministrationMenu();
             break;
             case 4: 
             break;
