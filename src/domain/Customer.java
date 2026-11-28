@@ -41,4 +41,7 @@ public class Customer extends Person implements Serializable{
         this.active = active;
     }
 
+    public int getRentalsAcount(){
+        return this.rentings.size();
+    }
 }

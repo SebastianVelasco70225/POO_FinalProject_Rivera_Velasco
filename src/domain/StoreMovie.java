@@ -630,6 +630,47 @@ public class StoreMovie implements Serializable {
 
         return listTemporal;
     }
+
+    // Method for filtering customers by active status
+public List<Customer> filterCustomersByStatus(boolean active) {
+    customerException();
+    List<Customer> filteredCustomers = new ArrayList<>();
+
+    for (Customer c : this.customers) {
+        if (c.isActive() == active) {
+            filteredCustomers.add(c);
+        }
+    }
+
+    if (filteredCustomers.isEmpty()) {
+        throw new IllegalArgumentException(
+            active ? "No hay clientes activos registrados" : "No hay clientes inactivos registrados"
+        );
+    }
+
+    return filteredCustomers;
+    }
+
+    // Method for searching customers by name (partial match)
+public List<Customer> searchCustomersByName(String partialName) {
+    customerException();
+    validateString(partialName);
+
+    String query = partialName.trim().toLowerCase();
+    List<Customer> matches = new ArrayList<>();
+
+    for (Customer c : this.customers) {
+        if (c.getName().trim().toLowerCase().contains(query)) {
+            matches.add(c);
+        }
+    }
+
+    if (matches.isEmpty()) {
+        throw new IllegalArgumentException("No se encontraron clientes con ese nombre");
+    }
+
+    return matches;
+    }
     
     // Auxiliary methods
     
@@ -682,6 +723,13 @@ public class StoreMovie implements Serializable {
         }
         return false;
     }
+
+    public void validatePersonName(String name){
+    validateString(name);
+    if (!name.trim().matches("^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\\s'-]+$")){
+        throw new IllegalArgumentException("Error: el nombre solo puede contener letras y espacios");
+    }
+}
 
 
     public enum movieFilter {
