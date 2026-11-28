@@ -651,6 +651,19 @@ public List<Customer> filterCustomersByStatus(boolean active) {
     return filteredCustomers;
     }
 
+    // Method for searching employees by id
+    public Employee searchEmployeeById(int id) {
+        validateNumber(id);
+        employeeException();
+        for (Employee e : this.employees) {
+            if (e.getIdentificationNumber() == id) { // Verifica si el getter en Employee se llama getIdentificationNumber() o getId()
+                return e;
+            }
+        }
+
+        throw new IllegalArgumentException("No hay empleados con ese numero de identificacion");
+    }
+
     // Method for searching customers by name (partial match)
 public List<Customer> searchCustomersByName(String partialName) {
     customerException();

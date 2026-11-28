@@ -84,7 +84,7 @@ public class Main {
         int option = 0;
         while(option!= 9){ 
             
-            System.out.println("Ingresa una opción");
+            System.out.println(" GESTION DE PELICULAS");
             System.out.println();
             System.out.println("1. Registrar nueva película/ejemplar");
             System.out.println("2. Listar catálogo completo");
@@ -575,6 +575,243 @@ public class Main {
             System.out.println(" ------------------------- ");
         }
     }
+
+    public void rentalsAdministrationMenu() {
+    boolean back = false;
+
+    while (!back) {
+        System.out.println("\n--- ALQUILERES Y DEVOLUCIONES ---");
+        System.out.println("1: Registrar nuevo alquiler");
+        System.out.println("2: Registrar devolución");
+        System.out.println("3: Listar todos los alquileres");
+        System.out.println("4: Buscar alquiler (por ID o cliente)");
+        System.out.println("5: Filtrar alquileres (activos / devueltos / vencidos)");
+        System.out.println("0: Volver al menú principal");
+
+        try {
+            int option = Integer.parseInt(sc.nextLine());
+                switch (option) {
+                case 1 : newRenting();
+                case 2 : returnMovie();
+                case 3 : showListRentals(store.getRentings());
+                case 4 : searchRentingMenu();
+                case 5 : filterRentingMenu();
+                case 0 : back = true;
+                default : System.out.println("Ingrese una opción válida");
+                }
+            } catch (NumberFormatException e) {
+            System.out.println("Ingrese el dato en el formato correcto");
+            }
+        }
+    }
+
+    public void newRenting (){
+        boolean back = false;
+        while (!back) {
+            try {
+                System.out.println("Ingrese el id de la pelicula (0 -1 para cancelar)");
+                int idMovie = Integer.parseInt(sc.nextLine());
+                if (idMovie == -1){
+                    return ;
+                }
+                var movie = store.searchMovieById(idMovie);
+    
+                System.out.println("Ingrese el id de el cliente");
+                int idCustomer = Integer.parseInt(sc.nextLine());
+                var customer = store.searchCustomerById(idCustomer);
+    
+                System.out.println("Ingrese el el id de el empleado");
+                int idEmployee = Integer.parseInt(sc.nextLine());
+                var employee = store.searchEmployeeById(idEmployee);
+    
+                System.out.println("Ingrese el numero de dias que quiere rentar la pelicula");
+                int days = Integer.parseInt(sc.nextLine());
+                store.validateNumber(days);
+    
+                store.createRenting(movie, customer, days, employee);
+                back = true;
+                System.out.println("Alquiler registrado con exito");
+            } catch (NumberFormatException e) {
+                formatoInvalid();
+            } catch (IllegalArgumentException e){
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
+    }
+
+    public void returnMovie(){
+        boolean back = false;
+
+        while (!back) {
+            try {
+                System.out.println("Ingrese el id de el alquiler (0 -1 para cancelar)");
+                int idRenting = Integer.parseInt(sc.nextLine());
+                if (idRenting == -1){
+                    return ;
+                }
+                store.searchRenting(idRenting);
+                
+                System.out.println("Ingrese el id de el empleado");
+                int idEmployee = Integer.parseInt(sc.nextLine());
+                var employee = store.searchEmployeeById(idEmployee);
+
+                float lateFee = store.returnRenting(idRenting, employee);
+                if (lateFee == 0){
+                    System.out.println("No hay multa por entrega con retraso");
+                } else {
+                    System.out.println("El cliente debe de pagar: " + lateFee + " por entrega con retraso");
+                }
+                back = true;
+                System.out.println("Devolucion registrada con exito");
+
+            } catch (NumberFormatException e) {
+                formatoInvalid();
+            } catch (IllegalArgumentException e){
+                System.out.println("Error: " + e.getMessage() );
+            }
+        }
+    }
+
+    public void showListRentals(List<Renting> rentings){
+        if (rentings == null || rentings.isEmpty()) {
+        System.out.println("No hay alquileres para mostrar.");
+        return;
+    }
+
+    for (Renting r : rentings) {
+        System.out.println("----------------------------------------");
+        System.out.println("ID Alquiler: " + r.getIdRenting());
+        System.out.println("Película: " + r.getMovie().getTitle() + " (ID: " + r.getMovie().getId() + ")");
+        System.out.println("Cliente: " + r.getCustomer().getName() + " (ID: " + r.getCustomer().getIdentificationNumber() + ")");
+        System.out.println("Estado: " + (r.isState() ? "Activo" : "Devuelto"));
+        System.out.println("Fecha esperada de devolución: " + r.getExpectedEndDate());
+        System.out.println("Fecha real de devolución: " + (r.getActualReturnDate() != null ? r.getActualReturnDate() : "Pendiente"));
+        System.out.println("Costo total: $" + r.getTotalCost());
+        System.out.println("Devuelto con retraso: " + (r.getReturnLate() ? "Sí" : "No"));
+    }
+    System.out.println("----------------------------------------");
+    }
+
+    public void searchRentingMenu(){
+        int option = 0 ;
+        while (option != 3) {
+        System.out.println("\n--- BUSCAR ALQUILER ---");
+        System.out.println("1: Buscar por ID de alquiler");
+        System.out.println("2: Buscar por nombre del cliente");
+        System.out.println("0: Volver");
+        try {
+            switch (option) {
+                case 1: searchRentingByIdUI();
+                    
+                    break;
+                case 2: searchRentingByCustomerUI();
+
+                    break;
+                case 3:
+                    option = 3;
+                default:
+                    System.out.println("Ingrese una opcion valida");
+                    break;
+            }
+            
+        } catch (NumberFormatException e) {
+            formatoInvalid();
+        }
+        }
+    }
+
+    public  void searchRentingByIdUI(){
+        boolean back = false;
+        while (!back) {
+            try {
+                System.out.println("Ingrese el id de alquiler (o -1 para cancelar)");
+                int idAlquiler = Integer.parseInt(sc.nextLine());
+                if (idAlquiler == -1){
+                    return ;
+                }
+                showListRentals(List.of(store.searchRenting(idAlquiler)));
+                back = true;
+                
+            } catch (NumberFormatException e) {
+                formatoInvalid();
+            } catch (IllegalArgumentException e){
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
+    }
+
+    public void searchRentingByCustomerUI(){
+        boolean back = false;
+        while (!back) {
+            try {
+                System.out.println("Ingrese el nombre completo de el cliente(o deje vacio para cancelar)");
+                String name = sc.nextLine();
+                if(name.equals("")){
+                    return ;
+                }
+                showListRentals(store.filterByCustomer(name));
+                back = true;
+                } catch (IllegalArgumentException e){
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
+    }
+
+    public void filterRentingMenu(){
+        boolean back = false;
+
+    while (!back) {
+        System.out.println("\n--- FILTRAR ALQUILERES ---");
+        System.out.println("1: Alquileres activos");
+        System.out.println("2: Alquileres devueltos (inactivos)");
+        System.out.println("3: Alquileres vencidos (en mora)");
+        System.out.println("4: Alquileres devueltos con retraso");
+        System.out.println("5: Alquileres próximos a vencer (2 días o menos)");
+        System.out.println("6: Filtrar por fecha esperada de devolución");
+        System.out.println("0: Volver");
+
+        try {
+            int option = Integer.parseInt(sc.nextLine());
+            switch (option) {
+                case 1 :showListRentals(store.filterActiveRentals());
+                case 2 : showListRentals(store.filterInactiveRentals());
+                case 3 : showListRentals(store.filterOverdueRentals());
+                case 4 : showListRentals(store.filterLaterReturn());
+                case 5 : showListRentals(store.searchRentingByEndProximity());
+                case 6 : filterRentingByDateUI();
+                case 0 : back = true;
+                default : System.out.println("Ingrese una opción válida");
+            }
+        } catch (NumberFormatException e) {
+            formatoInvalid();
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+    }
+
+    public void filterRentingByDateUI() {
+    boolean back = false;
+
+    while (!back) {
+        try {
+            System.out.println("Ingrese la fecha esperada de devolución en formato AAAA-MM-DD (o deje vacío para cancelar):");
+            String dateInput = sc.nextLine();
+            if (dateInput.isBlank()) {
+                return;
+            }
+
+            java.time.LocalDate expectedDate = java.time.LocalDate.parse(dateInput.trim());
+            showListRentals(store.filterByExpectedReturnDate(expectedDate));
+            back = true;
+
+        } catch (java.time.format.DateTimeParseException e) {
+            System.out.println("Error: Formato de fecha inválido. Use AAAA-MM-DD (ejemplo: 2026-11-30).");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}
 
     public void formatoInvalid (){
         System.out.println("Vuelva a intentarlo, ingresando los datos en el formato correcto");
