@@ -364,6 +364,7 @@ public class StoreMovie implements Serializable {
     // Method for searching movies by ID
 
     public Movie searchMovieById(int id){
+        moviesException();
         for(Movie m: this.movies){
             if(m.getId()==id){
                 return m;
