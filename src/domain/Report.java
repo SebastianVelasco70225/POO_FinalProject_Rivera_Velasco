@@ -65,9 +65,6 @@ public class Report implements Serializable{
         sb.append(" - Periodo: ").append(starDate).append(" a ").append(endDate).append("\n");
         
         for (Renting r: rentings){
-            if(!r.isState()){
-                continue;
-            }
             if (!r.getStartDate().isBefore(starDate) && !r.getStartDate().isAfter(endDate) ){
                 sb.append("- ID: ").append(r.getIdRenting())
                 .append(" | Cliente: ").append(r.getCustomer().getName())

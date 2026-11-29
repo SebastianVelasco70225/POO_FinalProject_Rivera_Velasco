@@ -41,6 +41,12 @@ public class Renting implements Serializable {
         setMovie(movie);
         setIdRenting(idAlquiler);
         setCustomer(customer);
+        if (startDate == null) {
+        throw new IllegalArgumentException("La fecha de inicio no puede ser nula");
+        }
+        if (modelRent == null) {
+        throw new IllegalArgumentException("El modelo de alquiler no puede ser nulo");
+    }
         this.rent = modelRent;
         setRentalDays(days);
         this.state = true;
@@ -62,18 +68,24 @@ public class Renting implements Serializable {
         return movie;
     }
     public void setMovie(Movie movie) {
+        if (movie == null){
+            throw new IllegalArgumentException("La pelicula no es valida");
+        }
         this.movie = movie;
     }
     public int getIdRenting() {
         return idRenting;
     }
     public void setIdRenting(int idAlquiler) {
-        if(idAlquiler<0){
+        if(idAlquiler <= 0){
             throw new IllegalArgumentException("El id no puede ser negativo");
         }
         idRenting = idAlquiler;
     }
     public Customer getCustomer() {
+        if(customer == null){
+            throw new IllegalArgumentException("El cliente no es valido");
+        }
         return customer;
     }
     public void setCustomer(Customer customer) {

@@ -11,7 +11,7 @@ public class Employee extends Person implements Serializable{
     
     // Constructor
     public Employee(int id,int age, String name, String adress, String charge, StoreMovie movieStore){
-        super(id,0,name,adress);
+        super(id,age,name,adress);
         setAge(age);
         setCharge(charge);
         setMovieStore(movieStore);

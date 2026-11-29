@@ -61,7 +61,7 @@ public class StoreMovie implements Serializable {
 
 
     public void setNit(String nit) {
-        if(nit.isBlank()){
+        if(nit == null || nit.isBlank()){
             throw new IllegalArgumentException("El NIT no puede ser vacío");
         }
         this.nit = nit;
@@ -69,12 +69,13 @@ public class StoreMovie implements Serializable {
 
 
     public String getAddress() {
+        
         return address;
     }
 
 
     public void setAddress(String address) {
-        if(address.isBlank()){
+        if(address == null || address.isBlank()){
             throw new IllegalArgumentException("Dirección inválida");
         }
         this.address = address;
@@ -278,6 +279,9 @@ public class StoreMovie implements Serializable {
     // Report´s Methods
 
     public void createReport(typeReport option, Employee employee){
+        if (employee == null){
+            throw new IllegalArgumentException("El empleado es invalido");
+        }
         if (option == typeReport.Financial){
             Report financialReport = Report.createReportIncome(reports.size() + 1, this.voucher, employee, this.currentDate);
             reports.add(financialReport);
@@ -290,6 +294,9 @@ public class StoreMovie implements Serializable {
     }
 
     public void createReport(typeReport option, Employee employee, String content){
+        if (employee == null){
+            throw new IllegalArgumentException("El empleado es invalido");
+        }
         if (option == typeReport.General){
             validateString(content);
             Report newReport = new Report(reports.size() + 1 , "Reporte General", "General", employee, content, this.currentDate);
@@ -298,6 +305,9 @@ public class StoreMovie implements Serializable {
     }
 
     public void createReport(typeReport option, Employee employee, LocalDate startDate, LocalDate endDate){
+        if (employee == null){
+            throw new IllegalArgumentException("El empleado es invalido");
+        }
         if (startDate == null || endDate == null){
             throw new IllegalArgumentException("Las fechas no pueden ser nulas");
         }
@@ -501,6 +511,9 @@ public class StoreMovie implements Serializable {
 
     public void deleteMovie(Movie movie, deleteOption option) {
         moviesException();
+        if (movie == null){
+            throw new IllegalArgumentException("La pelicula es invalida");
+        }
         if (!movie.isAvailable()) {
             throw new IllegalArgumentException("La película está actualmente alquilada y no puede ser eliminada");
         }
@@ -666,7 +679,7 @@ public List<Customer> filterCustomersByStatus(boolean active) {
         validateNumber(id);
         employeeException();
         for (Employee e : this.employees) {
-            if (e.getIdentificationNumber() == id) { // Verifica si el getter en Employee se llama getIdentificationNumber() o getId()
+            if (e.getIdentificationNumber() == id) { 
                 return e;
             }
         }

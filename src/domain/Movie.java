@@ -17,12 +17,12 @@ public class Movie implements Serializable {
 
     // Constructor
     public Movie (String title, int pegi,int release, String category, StoreMovie movieStore){
+        setMovieStore(movieStore);
         setAvailable(true);
         setTitle(title);
         setPegi(pegi);
         setRelease(release);
         setCategory(category);
-        setMovieStore(movieStore);
         this.active = true;
     }
 
@@ -54,11 +54,12 @@ public class Movie implements Serializable {
     }
 
     public void setRelease(int release) {
-        if(release<1888||release>2026){
-            throw new IllegalArgumentException("Año de película inválido");
-        }
-        this.release = release;
+    int currentYear = this.movieStore.getCurrentDate().getYear(); 
+    if (release < 1888 || release > currentYear) {
+        throw new IllegalArgumentException("Año de película inválido");
     }
+    this.release = release;
+}
     
 
     public StoreMovie getMovieStore() {
@@ -66,6 +67,9 @@ public class Movie implements Serializable {
     }
 
     public void setMovieStore(StoreMovie movieStore) {
+        if (movieStore == null){
+            throw new IllegalArgumentException("La tienda es invalida");
+        }
         this.movieStore = movieStore;
     }
 
@@ -93,7 +97,7 @@ public class Movie implements Serializable {
     }
 
     public void setId(int id) {
-        if(id<0){
+        if(id <= 0){
             throw new IllegalArgumentException("ID incorrecto");
         }
         this.id = id;

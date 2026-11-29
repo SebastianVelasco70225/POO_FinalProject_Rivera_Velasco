@@ -15,6 +15,18 @@ public class Voucher implements Serializable{
 
     // Constructor
     public Voucher(int id, Renting renting, float totalAmount, Employee employee, LocalDate isDate ){
+        if (id <= 0) {
+        throw new IllegalArgumentException("El ID del comprobante debe ser mayor que cero");
+    }
+    if (renting == null) {
+        throw new IllegalArgumentException("El alquiler no puede ser nulo");
+    }
+    if (totalAmount <= 0) {
+        throw new IllegalArgumentException("El importe debe ser mayor que cero");
+    }
+    if (isDate == null) {
+        throw new IllegalArgumentException("La fecha no puede ser nula");
+    }
         this.id = id;
         this.renting = renting;
         this.totalAmount = totalAmount;

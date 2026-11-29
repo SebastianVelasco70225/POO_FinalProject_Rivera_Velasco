@@ -965,7 +965,7 @@ public class Main {
                     showReports(store.getReports());
                     continue;
                 }
-                if (option < 1 || option > 5){
+                if (option < 1 || option > 7){
                     System.out.println("Opcion invalida");
                     continue;
                 }
@@ -1063,11 +1063,13 @@ public class Main {
             System.out.println("No hay reportes registrados.");
             return;
         }
+        
         for (Report r : reports) {
+            String employee = (r.getEmployee()!= null) ? r.getEmployee().getName() : "Sin responsable";
             System.out.println("========================================");
             System.out.println("ID Reporte: " + r.getId() + " | Tipo: " + r.getType());
             System.out.println("Título: " + r.getTitle());
-            System.out.println("Fecha: " + r.getIsDate() + " | Generado por: " + r.getEmployee().getName());
+            System.out.println("Fecha: " + r.getIsDate() + " | Generado por: " + employee);
             System.out.println("----------------------------------------");
             System.out.println(r.getContent());
             System.out.println("========================================");
