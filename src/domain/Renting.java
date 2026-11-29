@@ -37,7 +37,7 @@ public class Renting implements Serializable {
             );
         }
 
-        setStoreMovie(storeMovie);
+        this.storeMovie = storeMovie;
         setMovie(movie);
         setIdRenting(idAlquiler);
         setCustomer(customer);
@@ -50,16 +50,14 @@ public class Renting implements Serializable {
         this.actualReturnDate = null;
 
 
-        this.totalCost =this.rent.calculateTotalPrice(movie, days);
+        this.totalCost =this.rent.calculateTotalPrice(movie, days, startDateRenting.getYear());
     }
 
     // Getters and Setters
     public StoreMovie getStoreMovie() {
         return storeMovie;
     }
-    public void setStoreMovie(StoreMovie storeMovie) {
-        this.storeMovie = storeMovie;
-    }
+    
     public Movie getMovie() {
         return movie;
     }
@@ -101,9 +99,6 @@ public class Renting implements Serializable {
     public float getTotalCost(){
         return totalCost;
     }
-    public void setTotalCost(float totalCost){
-        this.totalCost = totalCost;
-    }
 
     public void setReturnLate(boolean returnLate){
         this.returnLate = returnLate;
@@ -120,17 +115,10 @@ public class Renting implements Serializable {
         return startDate;
     }
 
-    public void setStartDate(LocalDate startDate) {
-        this.startDate = startDate;
-    }
-
     public LocalDate getExpectedEndDate() {
         return expectedEndDate;
     }
 
-    public void setExpectedEndDate(LocalDate expectedEndDate) {
-        this.expectedEndDate = expectedEndDate;
-    }
 
     public LocalDate getActualReturnDate() {
         return actualReturnDate;

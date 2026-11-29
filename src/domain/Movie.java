@@ -82,6 +82,9 @@ public class Movie implements Serializable {
     }
 
     public void setCategory(String category) {
+        if (category == null || category.isBlank()){
+        throw new IllegalArgumentException("Ingrese un formato valido");
+        }
         this.category = category;
     }
 
@@ -106,13 +109,5 @@ public class Movie implements Serializable {
     public void switchActive() {
         this.active = !(active);
     }
-
-    // Method for write trough FileManager.dat
-    @Override
-    public String toString() {
-        return "Movie [title=" + title + ", pegi=" + pegi + ", release=" + release + ", available=" + available
-                + ", category=" + category + ", movieStore=" + movieStore + ", id=" + id+ ", getTitle()=" + getTitle() + "]";
-    }
-    
     
 }

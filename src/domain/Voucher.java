@@ -15,11 +15,11 @@ public class Voucher implements Serializable{
 
     // Constructor
     public Voucher(int id, Renting renting, float totalAmount, Employee employee, LocalDate isDate ){
-        setId(id);
-        setRenting(renting);
-        setTotalAmount(totalAmount);
+        this.id = id;
+        this.renting = renting;
+        this.totalAmount = totalAmount;
         setEmployee(employee);
-        setIsDate(isDate);
+        this.isDate = isDate;
     }
 
     // Getters and Setters
@@ -27,24 +27,12 @@ public class Voucher implements Serializable{
         return this.id;
     }
 
-    public void setId(int id) {
-        this.id = id;
-    }
-
     public Renting getRenting() {
         return this.renting;
     }
 
-    public void setRenting(Renting renting) {
-        this.renting = renting;
-    }
-
     public float getTotalAmount() {
         return this.totalAmount;
-    }
-
-    public void setTotalAmount(float totalAmount) {
-        this.totalAmount = totalAmount;
     }
 
     public Employee getEmployee() {
@@ -53,10 +41,6 @@ public class Voucher implements Serializable{
 
     public LocalDate getIsDate() {
         return isDate;
-    }
-
-    public void setIsDate(LocalDate isDate) {
-        this.isDate = isDate;
     }
 
     public void setEmployee(Employee employee) {

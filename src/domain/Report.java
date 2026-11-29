@@ -61,17 +61,21 @@ public class Report implements Serializable{
 
         StringBuilder sb = new StringBuilder();
         int count = 0;
+
         sb.append(" - Periodo: ").append(starDate).append(" a ").append(endDate).append("\n");
-
+        
         for (Renting r: rentings){
-
+            
             if (!r.getStartDate().isBefore(starDate) && !r.getStartDate().isAfter(endDate) ){
-            sb.append("- ID: ").append(r.getIdRenting())
-            .append(" | Cliente: ").append(r.getCustomer().getName())
-            .append(" | Películas: ").append(r.getMovie().getTitle())
-            .append("\n");
-            count += 1;
+                sb.append("- ID: ").append(r.getIdRenting())
+                .append(" | Cliente: ").append(r.getCustomer().getName())
+                .append(" | Películas: ").append(r.getMovie().getTitle())
+                .append("\n");
+                count += 1;
             }
+        }
+        if(count == 0){
+            sb.append("No se registraron movimientos en el periodo seleccionado \n");
         }
         sb.append("El numero total de alquileres en ese periodo es: ").append(count).append("\n");
 
@@ -91,6 +95,9 @@ public class Report implements Serializable{
 
         StringBuilder sb = new StringBuilder();
         for (Movie m: movies){
+            if(!m.isActive()){
+                continue;
+            }
             sb.append("- ").append(m.getTitle())
             .append(" | Disponible: ").append(m.isAvailable() ? "Si" : "No")
             .append("\n");
@@ -123,6 +130,9 @@ public class Report implements Serializable{
                 }
             }
         }
+        if(count == 0){
+            sb.append("No se registraron movimientos en el periodo seleccionado \n");
+        }
         
         sb.append("- El total de devoluciones en el periodo fue: ").append(count).append("\n");
         return new Report(id, title, type, employee, sb.toString(), isDate);
@@ -144,6 +154,9 @@ public class Report implements Serializable{
     }
 
     public void setTitle(String title) {
+        if (title == null || title.isBlank()){
+        throw new IllegalArgumentException("Ingrese un formato valido");
+        }
         this.title = title;
     }
 
@@ -156,6 +169,9 @@ public class Report implements Serializable{
     }
 
     public void setType(String type){
+        if (type == null || type.isBlank()){
+        throw new IllegalArgumentException("Ingrese un formato valido");
+        }
         this.type = type;
     }
 

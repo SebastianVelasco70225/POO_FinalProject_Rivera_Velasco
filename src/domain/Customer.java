@@ -17,20 +17,10 @@ public class Customer extends Person implements Serializable{
         this.active = true;
         this.rentings = new ArrayList<>();
     }
-
-    // Constructor for adding a Customer with renting
-    public Customer(int id, int age, String name, String adress, List<Renting> rentings){
-        super(id,age,name,adress);
-        this.active = true;
-        this.rentings = (rentings != null) ? rentings : new ArrayList<>();
-    }
     
     // Getters and Setters
     public List<Renting> getRentings() {
         return rentings;
-    }
-    public void addRenting(Renting renting) {
-        rentings.add(renting);
     }
 
     public boolean isActive() {

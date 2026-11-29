@@ -24,6 +24,9 @@ public class Employee extends Person implements Serializable{
     }
 
     public void setCharge(String charge) {
+        if (charge == null || charge.isBlank()){
+            throw new IllegalArgumentException("Ingrese un formato valido");
+        }
         this.charge = charge;
     }
 

@@ -21,6 +21,7 @@ public class StoreMovie implements Serializable {
     private List<Renting> rentings = new ArrayList<>();
     private List<Report> reports = new ArrayList<>();
     private List<Voucher> voucher = new ArrayList<>();
+    private int nextMovieID = 1;
 
 
     // Constructor
@@ -49,6 +50,7 @@ public class StoreMovie implements Serializable {
 
 
     public void setName(String name) {
+        validateString(name);
         this.name = name;
     }
 
@@ -84,6 +86,20 @@ public class StoreMovie implements Serializable {
         return movies;
     }
 
+    public List<Movie> getActiveMovies(){
+        moviesException();
+        List <Movie> activeMovies = new ArrayList<>();
+        for (Movie m : this.movies){
+            if(m.isActive()){
+                activeMovies.add(m);
+            }
+        }
+        if(activeMovies.isEmpty()){
+            throw new IllegalArgumentException(" No hay peliculas activas en el catalogo");
+        }
+        return activeMovies;
+    }
+
 
     
     public List<Customer> getCustomers() {
@@ -114,13 +130,7 @@ public class StoreMovie implements Serializable {
     public List<Report> getReports() {
         return reports;
     }
-    
-    
-    public void setReports(List<Report> reports) {
-        this.reports = reports;
-    }
-    
-    
+
     public List<Voucher> getVoucher() {
         return voucher;
     }
@@ -130,14 +140,16 @@ public class StoreMovie implements Serializable {
     }
     
     
-    
-    
     //Renting control methods
     
 
     public void  createRenting(Movie movie, Customer customer, int days, Employee employee ){
         
         validateNumber(days);
+
+        if(employee == null ){
+            throw new IllegalArgumentException("Ingrese un empleado valido");
+        }
 
         if(customer == null || !customer.isActive()){
             throw new IllegalArgumentException("Error: el cliente no esta activo");
@@ -168,6 +180,9 @@ public class StoreMovie implements Serializable {
     public float returnRenting (int idRentig, Employee emmEmployee){
 
         validateNumber(idRentig);
+        if (emmEmployee == null){
+            throw new IllegalArgumentException("Ingrese un empleado valido");
+        }
 
         float lateFee = 0;
         
@@ -254,7 +269,7 @@ public class StoreMovie implements Serializable {
         
         rentingProximeToEnd.removeIf(r -> {
         long daysLeft = ChronoUnit.DAYS.between(this.currentDate, r.getExpectedEndDate());
-        return daysLeft > 2;
+        return daysLeft < 0 || daysLeft > 2;
     });
 
         return rentingProximeToEnd;
@@ -276,12 +291,21 @@ public class StoreMovie implements Serializable {
 
     public void createReport(typeReport option, Employee employee, String content){
         if (option == typeReport.General){
+            validateString(content);
             Report newReport = new Report(reports.size() + 1 , "Reporte General", "General", employee, content, this.currentDate);
             reports.add(newReport);
         }
     }
 
     public void createReport(typeReport option, Employee employee, LocalDate startDate, LocalDate endDate){
+        if (startDate == null || endDate == null){
+            throw new IllegalArgumentException("Las fechas no pueden ser nulas");
+        }
+        if (startDate.isAfter(endDate)){
+            LocalDate temp = startDate;
+            startDate = endDate;
+            endDate = temp;
+        }
         if (option == typeReport.Rentals){
             Report rentingReport = Report.createReportRenting(reports.size() + 1, this.rentings, employee, startDate, endDate, this.currentDate);
             reports.add(rentingReport);
@@ -296,7 +320,7 @@ public class StoreMovie implements Serializable {
 
     public void createMovies(String title, int pegi,int release, String category){
         Movie m=new Movie(title, pegi, release, category, this);
-        m.setId(movies.size());
+        m.setId(this.nextMovieID++);
         addMovies(m);
     }
 
@@ -338,6 +362,10 @@ public class StoreMovie implements Serializable {
         }
         List <Movie> parcialTitleMatch= new ArrayList<>();
         for (Movie m: this.movies) {
+
+            if(!m.isActive()){
+                continue;
+            }
             if (parcialTitleMatch.contains(m)){
                 continue;
             }
@@ -354,7 +382,7 @@ public class StoreMovie implements Serializable {
                 parcialTitleMatch.add(m);  
             }
             }
-    }
+        }
         if(parcialTitleMatch.isEmpty()){
             throw new IllegalArgumentException("No se encontró una película con este nombre");
         }
@@ -366,7 +394,7 @@ public class StoreMovie implements Serializable {
     public Movie searchMovieById(int id){
         moviesException();
         for(Movie m: this.movies){
-            if(m.getId()==id){
+            if(m.getId()==id && m.isActive() == true){
                 return m;
             }
         }
@@ -377,6 +405,10 @@ public class StoreMovie implements Serializable {
         moviesException();
         List<Movie> categoryMovies= new ArrayList<>();
         for (Movie m : this.movies) {
+
+            if(!m.isActive()){
+                continue;
+            }
             if (categoryMovies.contains(m)){
                 continue;
             } 
@@ -407,6 +439,10 @@ public class StoreMovie implements Serializable {
         List<Movie> availableMovies=new ArrayList<>();
         List<Movie> notAvailableMovies=new ArrayList<>();
         for(Movie m: this.movies){
+
+            if (!m.isActive()){
+                continue;
+            }
             if(m.isAvailable()){
                 availableMovies.add(m);
                 continue;
@@ -428,26 +464,14 @@ public class StoreMovie implements Serializable {
         throw new IllegalArgumentException("Opción inválida");
     }
 
-    // Method for know the copies available of a certain movie
-
-    public int copiesAvailable(String title){
+    private int copiesAvailable(String title){
         moviesException();
         int copies=0;
         for (Movie m: this.movies){
-            if(m.getTitle().trim().equalsIgnoreCase(title.trim())&&m.isAvailable()){
-                copies++;
+
+            if (!m.isActive()){
+                continue;
             }
-        }
-        if(copies==0){
-            throw new IllegalArgumentException("Hay 0 copias disponibles de la película");
-        }
-        return copies;
-    }
-
-    private int copiesAvailable2(String title){
-        moviesException();
-        int copies=0;
-        for (Movie m: this.movies){
             if(m.getTitle().trim().equalsIgnoreCase(title.trim())&&m.isAvailable()){
                 copies++;
             }
@@ -460,7 +484,10 @@ public class StoreMovie implements Serializable {
     public List<Movie> moviesWithOneCopie(){
         List<Movie> movies2=new ArrayList<>();
         for (Movie m: this.movies){
-            if(copiesAvailable2(m.getTitle())== 1 && m.isAvailable()){
+            if(!m.isActive()){
+                continue;
+            }
+            if(copiesAvailable(m.getTitle())== 1 && m.isAvailable()){
                 movies2.add(m);
             }
         }
@@ -472,29 +499,31 @@ public class StoreMovie implements Serializable {
 
     // Method to eliminate movies from inventary
 
-    public void deleteMovie(Movie movie, deleteOption option){
+    public void deleteMovie(Movie movie, deleteOption option) {
         moviesException();
-        if(option == deleteOption.All_copies) {
-            List<Movie> eliminatedMovies= new ArrayList<>();
-            for(Movie m: this.movies){
-                if(movie.getTitle().trim().equalsIgnoreCase(m.getTitle().trim())){
-                    if (hasRentingHistory(m)){
-                        m.switchActive();
-                    }else {
-                        if (!m.isAvailable()){
-                            throw new IllegalArgumentException("La pelicula no puede ser eliminada");
-                        } else {
-                            eliminatedMovies.add(m);
-                        }
+        if (!movie.isAvailable()) {
+            throw new IllegalArgumentException("La película está actualmente alquilada y no puede ser eliminada");
+        }
+
+        if (option == deleteOption.All_copies) {
+            List<Movie> eliminatedMovies = new ArrayList<>();
+            for (Movie m : this.movies) {
+                if (movie.getTitle().trim().equalsIgnoreCase(m.getTitle().trim())) {
+                    if (!m.isAvailable()) {
+                        throw new IllegalArgumentException("Hay copias de esta película actualmente alquiladas");
+                    }
+                    if (hasRentingHistory(m)) {
+                        if (m.isActive()) m.switchActive();
+                    } else {
+                        eliminatedMovies.add(m);
                     }
                 }
             }
-        
-        this.movies.removeAll(eliminatedMovies);
+            this.movies.removeAll(eliminatedMovies);
 
-        } else if (option == deleteOption.One_only){
-            if(hasRentingHistory(movie)){
-                movie.switchActive();
+        } else if (option == deleteOption.One_only) {
+            if (hasRentingHistory(movie)) {
+                if (movie.isActive()) movie.switchActive();
             } else {
                 this.movies.remove(movie);
             }
@@ -549,7 +578,7 @@ public class StoreMovie implements Serializable {
             }
         }
 
-        throw new IllegalArgumentException("No hay cienntes con ese numero de identificacion");
+        throw new IllegalArgumentException("No hay clientes con ese número de identificación");
     }
 
     // Metho for update data ofCustomer 
@@ -582,7 +611,7 @@ public class StoreMovie implements Serializable {
         }
 
         if (overdueRentals.isEmpty()){
-            throw new IllegalArgumentException("No se encontraron renta vencidas");
+            throw new IllegalArgumentException("No se encontraron rentas vencidas");
         }
 
         return overdueRentals;
@@ -611,25 +640,6 @@ public class StoreMovie implements Serializable {
         }
     }
 
-    
-    // Method for filtering rentings by inactive
-
-    public List<Renting> filterReturnRenting (){
-        
-        List<Renting> listTemporal = new ArrayList<>();
-
-        for(Renting r: this.rentings){
-            if (r.isState() == false) {
-                listTemporal.add(r);
-            }
-        }
-
-        if (listTemporal.isEmpty()) {
-            throw new IllegalArgumentException("No hay devoluviones registradas aun");
-        }
-
-        return listTemporal;
-    }
 
     // Method for filtering customers by active status
 public List<Customer> filterCustomersByStatus(boolean active) {
@@ -712,7 +722,7 @@ public List<Customer> searchCustomersByName(String partialName) {
 
     public void rentingException(){
         if(rentings.isEmpty()){
-            throw new IllegalArgumentException("La lista de alquileres esta vacá");
+            throw new IllegalArgumentException("La lista de alquileres esta vacía");
         }
     }
     
@@ -742,7 +752,7 @@ public List<Customer> searchCustomersByName(String partialName) {
     if (!name.trim().matches("^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\\s'-]+$")){
         throw new IllegalArgumentException("Error: el nombre solo puede contener letras y espacios");
     }
-}
+    }
 
 
     public enum movieFilter {
