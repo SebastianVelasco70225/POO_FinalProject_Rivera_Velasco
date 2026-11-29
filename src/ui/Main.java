@@ -4,7 +4,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 
-import src.data.FileManager;
+import src.data.*;
 import src.domain.*;
 
 import java.util.Scanner;
@@ -469,13 +469,13 @@ public class Main {
     }
 
     public  static  void listCustomerMenu(){
-        System.out.println("Ingrese una de las opciones: ");
-        System.out.println(" 1: Para los clientes activos");
-        System.out.println(" 2: Para todos los clientes ");
-        System.out.println(" 3: para volver");
-
+        
         boolean back = false;
         while (!back) {
+            System.out.println("Ingrese una de las opciones: ");
+            System.out.println(" 1: Para los clientes activos");
+            System.out.println(" 2: Para todos los clientes ");
+            System.out.println(" 3: para volver ");
             try{
             int option = Integer.parseInt(sc.nextLine());
     
@@ -489,7 +489,7 @@ public class Main {
                     back = true;
                     break;
                 case 3:
-                    return ;
+                    return;
                 default:
                     System.out.println(" Vuelva a intentarlo, ingresando una opcion valida");
                 }
@@ -503,13 +503,13 @@ public class Main {
     
     public static void searchCustomerMenu(){
 
-        System.out.println(" Ingrese una de las opciones");
-        System.out.println("1: Para buscar por id");
-        System.out.println("2: Para buscar por nombre");
-        System.out.println("3: Para volver");
-
+        
         boolean back = false;
         while (!back) {
+            System.out.println(" Ingrese una de las opciones");
+            System.out.println("1: Para buscar por id");
+            System.out.println("2: Para buscar por nombre");
+            System.out.println("3: Para volver");
             
             try {
                 int option = Integer.parseInt(sc.nextLine());
@@ -836,8 +836,7 @@ public class Main {
         System.out.println("2: Alquileres devueltos (inactivos)");
         System.out.println("3: Alquileres vencidos (en mora)");
         System.out.println("4: Alquileres devueltos con retraso");
-        System.out.println("5: Alquileres próximos a vencer (2 días o menos)");
-        System.out.println("6: Filtrar por fecha esperada de devolución");
+        System.out.println("5: Filtrar por fecha esperada de devolución");
         System.out.println("0: Volver");
 
         try {
@@ -851,9 +850,7 @@ public class Main {
                 break;
                 case 4 : showListRentals(store.filterLaterReturn());
                 break;
-                case 5 : showListRentals(store.searchRentingByEndProximity());
-                break;
-                case 6 : filterRentingByDateUI();
+                case 5 : filterRentingByDateUI() ;
                 break;
                 case 0 : back = true;
                 break;
@@ -955,7 +952,8 @@ public class Main {
             System.out.println("3. Generar reporte de alquileres por fecha");
             System.out.println("4. Generar reporte de devoluciones por fecha");
             System.out.println("5. Generar reporte general (nota manual)");
-            System.out.println("6. Ver historial de reportes generados");
+            System.out.println("6. Exportas archivos a CSV");
+            System.out.println("7. Ver historial de reportes generados ");
             System.out.println("0. Volver al menú principal");
 
             try {
@@ -963,7 +961,7 @@ public class Main {
                 if (option == 0) {
                     return;
                 }
-                if (option == 6) {
+                if (option == 7) {
                     showReports(store.getReports());
                     continue;
                 }
@@ -999,6 +997,8 @@ public class Main {
                         store.createReport(StoreMovie.typeReport.General, employee, content);
                     }
                     break;
+                    case 6:
+                        break;
                     default : {
                         System.out.println("Opción inválida");
                         continue;
@@ -1018,6 +1018,8 @@ public class Main {
     }
 
     public static LocalDate[] askDateRange() {
+        int currentYear = LocalDate.now().getYear();
+        LocalDate hoy = store.getCurrentDate();
         while (true) {
             try {
                 System.out.println("Ingrese la fecha de inicio (AAAA-MM-DD) o deje vacío para cancelar:");
@@ -1027,9 +1029,29 @@ public class Main {
                 System.out.println("Ingrese la fecha de fin (AAAA-MM-DD):");
                 String endStr = sc.nextLine();
 
-                return new LocalDate[]{LocalDate.parse(startStr.trim()), LocalDate.parse(endStr.trim())};
+                LocalDate start = LocalDate.parse(startStr);
+                LocalDate end = LocalDate.parse(endStr);
+
+                if (start.getYear() != currentYear || end.getYear() != currentYear){
+                    throw new IllegalArgumentException("Las fechas ingresadas no pueden salirse de el año actual ( " +currentYear +")"  );
+                }
+                
+                if(start.equals(end)){
+                    throw new IllegalArgumentException("Las fechas no pueden ser iguales");
+                }
+
+                if(start.isAfter(hoy) || end.isAfter(hoy)){
+                    throw new IllegalArgumentException("Las fechas no pueden pasarse de el dia de hoy (" + hoy +")");
+                }
+
+                if (start.isAfter(end)){
+                    throw new IllegalArgumentException("La fecha de inicio no puede ser anterior a la de fin");
+                }
+                return new LocalDate[]{start , end};
             } catch (java.time.format.DateTimeParseException e) {
                 System.out.println("Error: Formato de fecha inválido. Use AAAA-MM-DD.");
+            } catch (IllegalArgumentException e){
+                System.out.println("Error: " + e.getMessage());
             }
         }
     }
@@ -1047,6 +1069,54 @@ public class Main {
             System.out.println("----------------------------------------");
             System.out.println(r.getContent());
             System.out.println("========================================");
+        }
+    }
+
+    public  static void exportCsvMenu(){
+        boolean back = false;
+        while (!back) {
+            System.out.println("Ingrese un ade las opciones");
+            System.out.println("1. Para exportar los datos de las películas");
+            System.out.println("2. Para exportar los datos de los reportes");
+            System.out.println("3. Para exportar los datos de los alquileres");
+            System.out.println("4. Para exportar los datos de los clientes");
+            System.out.println("5. Para volver");
+            try {
+                String fileName;
+                int option = Integer.parseInt(sc.nextLine());
+                switch (option) {
+                    case 1:
+                        fileName = "Datos de pelicula.csv";
+                        CsvExport.exportsMovies(store.getMovies(), fileName);
+                        back = true;
+                        break;
+                    case 2:
+                        fileName = "Datos de reportes.csv";
+                        CsvExport.exportReport(store.getReports(), fileName);
+                        back = true;
+                        break;
+                    case 3:
+                        fileName = "Datos de alquileres.csv";
+                        CsvExport.exportRenting(store.getRentings(), fileName);
+                        back = true;
+                        break;
+                    case 4: 
+                        fileName = "Datos de clientes.csv";
+                        CsvExport.exportCustomers(store.getCustomers(), fileName);
+                        back = true;
+                        break;
+                    case 5:
+                        return;
+                    default:
+                        System.out.println("Ingrese una opcion valida");
+                        break;
+                }
+            } catch (NumberFormatException e) {
+                formatoInvalid();
+            } catch (IOException e){
+                System.out.println("Error: " + e.getMessage());
+            }
+            
         }
     }
 
