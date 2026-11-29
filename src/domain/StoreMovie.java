@@ -411,6 +411,19 @@ public class StoreMovie implements Serializable {
         throw new IllegalArgumentException("No se encontró una película con este ID");
     }
 
+    public Movie searchMovie(String title){
+        moviesException(); 
+        if(title.isBlank()){
+            throw new IllegalArgumentException("El título no puede ser vacío");
+        }
+        for(Movie m: this.movies){
+            if(m.getTitle().trim().equalsIgnoreCase(title.trim())){
+                return m;
+            }
+        }
+        throw new IllegalArgumentException("No se encontro una pelicula con ese titulo");
+    }
+
     public List<Movie> filterCategory(String category, movieFilter option){
         moviesException();
         List<Movie> categoryMovies= new ArrayList<>();
@@ -628,6 +641,16 @@ public class StoreMovie implements Serializable {
         }
 
         return overdueRentals;
+    }
+
+    public int numberCopies(Movie movie){
+        int copies = 1;
+        for(Movie m: this.movies){
+            if (m.getTitle().trim().equalsIgnoreCase(movie.getTitle().trim())){
+                copies += 1;
+            }
+        }
+        return copies;
     }
 
     // Method for delet customer

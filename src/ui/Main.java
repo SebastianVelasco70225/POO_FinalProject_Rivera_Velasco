@@ -6,6 +6,7 @@ import java.time.LocalDate;
 
 import src.data.*;
 import src.domain.*;
+import src.domain.StoreMovie.movieFilter;
 
 import java.util.Scanner;
 import java.util.List;
@@ -94,7 +95,7 @@ public class Main {
 
     public static void moviesAdministrationMenu(){
         int option = 0;
-        while(option!= 9){ 
+        while(option != 10){ 
             
             System.out.println("GESTIÓN DE PELÍCULAS");
             System.out.println();
@@ -106,7 +107,8 @@ public class Main {
             System.out.println("6. Buscar película por ID exacto");
             System.out.println("7. Actualizar datos de una película");
             System.out.println("8. Eliminar o desactivar película");
-            System.out.println("9. Volver al menú anterior");
+            System.out.println("9. Número de copias de una pelicula");
+            System.out.println("10. Volver al menú anterior");
 
             try{
             option = Integer.parseInt(sc.nextLine());
@@ -127,10 +129,11 @@ public class Main {
                 break;
                 case 8: deleteMovie();
                 break;
-                case 9: 
-                System.out.println("Volviendo... ");
+                case 9:numberCopies(); 
+                break;
+                case 10:
+                    System.out.println("Volviendo... ");
                 return ;
-
                 default: System.out.println("Entrada inválida");
 
             } } catch (NumberFormatException e){
@@ -157,6 +160,8 @@ public class Main {
             if (title.isBlank()) {
                 return ;
             }
+            validarTitulo(title);
+
             store.validateString(title);
     
             System.out.println("Clasificación PEGI: ");
@@ -302,7 +307,11 @@ public class Main {
             if(id == -1){
                 return ;
             }
-            store.searchMovieById(id);
+            var movie = store.searchMovieById(id);
+            if (!movie.isAvailable()){
+                throw new IllegalArgumentException("No se puede cambiar el esatdo de una pelicula en renta");
+            }
+            
     
             System.out.println("\n Ingresa los nuevos datos de la película");
     
@@ -364,6 +373,26 @@ public class Main {
                 System.out.println("Error: "+e.getMessage());
             }
             
+        }
+    }
+
+    public  static void numberCopies(){
+        System.out.println("Nota: El nombre de la pelicula debe estar completo");
+        System.out.println("si no usa el buscador parcial y vuelve.");
+        System.out.println("Ingrese el titulo de la peLicula (o deje en blanco para volver)");
+        try {
+            String titleMovie = sc.nextLine();
+            if(titleMovie.isBlank()){
+                return ;
+            }
+            validarTitulo(titleMovie);
+            var movie = store.searchMovie(titleMovie);
+            int numberCopies = store.numberCopies(movie);
+    
+            System.out.println("El número de copias de la película " + titleMovie + " es " + numberCopies + "\n");
+            
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " +e.getMessage());
         }
     }
     
@@ -1079,7 +1108,7 @@ public class Main {
     public  static void exportCsvMenu(){
         boolean back = false;
         while (!back) {
-            System.out.println("Ingrese un ade las opciones");
+            System.out.println("Ingrese una de las opciones");
             System.out.println("1. Para exportar los datos de las películas");
             System.out.println("2. Para exportar los datos de los reportes");
             System.out.println("3. Para exportar los datos de los alquileres");
@@ -1168,4 +1197,15 @@ public class Main {
     public static  void formatoInvalid (){
         System.out.println("Vuelva a intentarlo, ingresando los datos en el formato correcto");
     }
+
+    public static void validarTitulo(String titulo) {
+
+    if (titulo == null || titulo.trim().isEmpty()) {
+        throw new IllegalArgumentException("El título no puede estar vacío.");
+    }
+
+    if (titulo.trim().matches("\\d+")) {
+        throw new IllegalArgumentException("El título no puede contener únicamente números.");
+    }
+}
 }
