@@ -4,7 +4,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 
-import src.data.FileManager;
+import src.data.*;
 import src.domain.*;
 
 import java.util.Scanner;
@@ -909,7 +909,8 @@ public class Main {
             System.out.println("3. Generar reporte de alquileres por fecha");
             System.out.println("4. Generar reporte de devoluciones por fecha");
             System.out.println("5. Generar reporte general (nota manual)");
-            System.out.println("6. Ver historial de reportes generados");
+            System.out.println("6. Exportas archivos a CSV");
+            System.out.println("7. Ver historial de reportes generados ");
             System.out.println("0. Volver al menú principal");
 
             try {
@@ -953,6 +954,8 @@ public class Main {
                         store.createReport(StoreMovie.typeReport.General, employee, content);
                     }
                     break;
+                    case 6:
+                        break;
                     default : {
                         System.out.println("Opción inválida");
                         continue;
@@ -1001,6 +1004,54 @@ public class Main {
             System.out.println("----------------------------------------");
             System.out.println(r.getContent());
             System.out.println("========================================");
+        }
+    }
+
+    public  static void exportCsvMenu(){
+        boolean back = false;
+        while (!back) {
+            System.out.println("Ingrese un ade las opciones");
+            System.out.println("1. Para exportar los datos de las películas");
+            System.out.println("2. Para exportar los datos de los reportes");
+            System.out.println("3. Para exportar los datos de los alquileres");
+            System.out.println("4. Para exportar los datos de los clientes");
+            System.out.println("5. Para volver");
+            try {
+                String fileName;
+                int option = Integer.parseInt(sc.nextLine());
+                switch (option) {
+                    case 1:
+                        fileName = "Datos de pelicula.csv";
+                        CsvExport.exportsMovies(store.getMovies(), fileName);
+                        back = true;
+                        break;
+                    case 2:
+                        fileName = "Datos de reportes.csv";
+                        CsvExport.exportReport(store.getReports(), fileName);
+                        back = true;
+                        break;
+                    case 3:
+                        fileName = "Datos de alquileres.csv";
+                        CsvExport.exportRenting(store.getRentings(), fileName);
+                        back = true;
+                        break;
+                    case 4: 
+                        fileName = "Datos de clientes.csv";
+                        CsvExport.exportCustomers(store.getCustomers(), fileName);
+                        back = true;
+                        break;
+                    case 5:
+                        return;
+                    default:
+                        System.out.println("Ingrese una opcion valida");
+                        break;
+                }
+            } catch (NumberFormatException e) {
+                formatoInvalid();
+            } catch (IOException e){
+                System.out.println("Error: " + e.getMessage());
+            }
+            
         }
     }
 
