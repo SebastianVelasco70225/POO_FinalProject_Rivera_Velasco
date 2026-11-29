@@ -16,7 +16,7 @@ El sistema cuenta con persistencia automática mediante serialización de objeto
 1. **Gestión de Películas:** Registro de ejemplares con ID autoincremental, listado de catálogo activo, búsqueda por título o ID, filtrado por categoría y disponibilidad, actualización de datos y eliminación lógica/física según historial de alquileres.
 2. **Gestión de Clientes:** Registro con validación de identificación única, consulta de clientes activos o totales, búsqueda por ID o nombre, edición de datos, historial de alquileres por cliente y desactivación segura.
 3. **Alquileres y Devoluciones:** Creación de alquileres con validación de **control parental (PEGI)**, cálculo dinámico de tarifas según año de estreno y días de renta, emisión de comprobantes (`Voucher`), registro de devoluciones y cálculo automático de multas por mora.
-4. **Apoyo a Decisiones (Alertas):** Monitoreo de alquileres vencidos (en mora), alquileres próximos a vencer ($\le 2$ días) y alertas de inventario crítico (películas con 1 sola copia disponible).
+4. **Apoyo a Decisiones (Alertas):** Alquileres próximos a vencer ($\le 2$ días) y alertas de inventario crítico (películas con 1 sola copia disponible).
 5. **Reportes y Exportación:** Generación de reportes financieros (ingresos y transacciones), de inventario, de alquileres y devoluciones por rango de fechas, y reportes generales con notas manuales.
 6. **Simulación del Paso del Tiempo:** Control de fecha interna del sistema (`currentDate`) para avanzar días y probar vencimientos, multas por retraso y tarifas de estreno sin depender del reloj del sistema operativo.
 
