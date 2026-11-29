@@ -469,7 +469,7 @@ public class StoreMovie implements Serializable {
         int copies=0;
         for (Movie m: this.movies){
 
-            if (!m.isActive()){
+            if (!(m.isActive())){
                 continue;
             }
             if(m.getTitle().trim().equalsIgnoreCase(title.trim())&&m.isAvailable()){
@@ -484,7 +484,7 @@ public class StoreMovie implements Serializable {
     public List<Movie> moviesWithOneCopie(){
         List<Movie> movies2=new ArrayList<>();
         for (Movie m: this.movies){
-            if(!m.isActive()){
+            if(!(m.isActive())){
                 continue;
             }
             if(copiesAvailable(m.getTitle())== 1 && m.isAvailable()){

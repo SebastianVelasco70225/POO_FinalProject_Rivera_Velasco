@@ -64,11 +64,11 @@ public class Main {
             switch(option){
             case 1: moviesAdministrationMenu();
             break;
-            case 2: customerAdministranMenu();
+            case 2: customerAdministrationMenu();
             break;
             case 3: rentalsAdministrationMenu();
             break;
-            case 4: 
+            case 4: suggestionMenu();
             break;
             case 5: reportsMenu(); 
             break;
@@ -96,7 +96,7 @@ public class Main {
         int option = 0;
         while(option!= 9){ 
             
-            System.out.println(" GESTIÓN DE PELÍCULAS");
+            System.out.println("GESTIÓN DE PELÍCULAS");
             System.out.println();
             System.out.println("1. Registrar nueva película/ejemplar");
             System.out.println("2. Listar catálogo completo");
@@ -113,7 +113,7 @@ public class Main {
             switch(option){
                 case 1: newMovie();
                 break;
-                case 2:showCatalog(store.getActiveMovies());
+                case 2: showCatalog(store.getActiveMovies());
                 break;
                 case 3: movieSearch();
                 break;
@@ -219,9 +219,11 @@ public class Main {
     }
 
     public static void categorySearch(){
-            System.out.println("\n Ingresa la categoría que deseas filtrar");
+            System.out.println("\n Ingresa la categoría que deseas filtrar (o deje en blanco para cancelar)");
             String category = sc.nextLine();
-
+            if (category.isBlank()){
+                return ;
+            }
         try {
             var allMovie = store.filterCategory(category, StoreMovie.movieFilter.All);
             System.out.println("\n Todas las películas (Disponibles y no disponibles) de la categoría: " + category);
@@ -365,7 +367,7 @@ public class Main {
         }
     }
     
-    public static   void customerAdministranMenu(){
+    public static   void customerAdministrationMenu(){
         int option = 0;
         while (option != 7) {
             
@@ -892,11 +894,55 @@ public class Main {
 
     // Metodos para que haga la parte de el modulo 4 Aqui le dejo el espacio 
 
+    public static void suggestionMenu(){
+        int option = 0;
+        while(option!= 3){ 
+            System.out.println("MENÚ DE SUGERENCIAS");
+            System.out.println();
+            System.out.println("1. Buscar alquileres próximos a devolver.");
+            System.out.println("2. Buscar películas con una sola copia disponible en el catálogo.");
+            System.out.println("3. Volver.");
+            try{
+            option = Integer.parseInt(sc.nextLine());
+            switch(option){
+                case 1: rentingProximeToEnd();
+                break;
+                case 2: searchMoviesByOneCopy();
+                break;
+                case 3: 
+                System.out.println("Volviendo... ");
+                option=3;
+                return;
+                default: System.out.println("Entrada inválida");
 
+            } } catch (NumberFormatException e){
+                System.out.println("Dato ingresado de formato inválido");
 
+            } catch (IllegalArgumentException e) {
+                System.out.println("Error: "+e.getMessage());
+                System.out.println("Vuelva a intentarlo");
+                option = 0;
+            }
+        }
+    }
 
+    public static void rentingProximeToEnd(){
+        try{
+            var rentingsEnd=store.searchRentingByEndProximity();
+            showListRentals(rentingsEnd);
+        } catch (IllegalArgumentException e){
+            System.out.println("Error: "+e.getMessage());
+        }
+    }
 
-
+    public static void searchMoviesByOneCopy(){
+        try{
+            var moviesOneCopy=store.moviesWithOneCopie();
+            showCatalog(moviesOneCopy);
+        } catch (IllegalArgumentException e){
+            System.out.println("Error: "+e.getMessage());
+        }
+    } 
 
     // Modulo 5 (Reportes y exportacion)
     public static void reportsMenu() {
