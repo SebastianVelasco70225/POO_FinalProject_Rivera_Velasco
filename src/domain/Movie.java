@@ -32,7 +32,7 @@ public class Movie implements Serializable {
     }
 
     public void setTitle(String title) {
-        if(title.isBlank()){
+        if(title==null||title.isBlank()){
             throw new IllegalArgumentException("El título no puede ser vacío");
         }
         this.title = title;

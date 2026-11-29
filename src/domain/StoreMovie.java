@@ -701,7 +701,7 @@ public List<Customer> searchCustomersByName(String partialName) {
     // Auxiliary methods
     
     public void moviesException(){
-        if(movies.isEmpty()){
+        if(movies==null||movies.isEmpty()){
             throw new IllegalArgumentException("La lista de películas está vacía");
         }
     }
@@ -712,19 +712,19 @@ public List<Customer> searchCustomersByName(String partialName) {
     }
     
     public void customerException(){
-        if(customers.isEmpty()){
+        if(customers==null||customers.isEmpty()){
             throw new IllegalArgumentException("La lista de clientes está vacía");
         }
     }
     
     public void employeeException(){
-        if(employees.isEmpty()){
+        if(employees==null||employees.isEmpty()){
             throw new IllegalArgumentException("La lista de empleados está vacía");
         }
     }
 
     public void rentingException(){
-        if(rentings.isEmpty()){
+        if(rentings==null||rentings.isEmpty()){
             throw new IllegalArgumentException("La lista de alquileres esta vacía");
         }
     }

@@ -12,7 +12,6 @@ public class Employee extends Person implements Serializable{
     // Constructor
     public Employee(int id,int age, String name, String adress, String charge, StoreMovie movieStore){
         super(id,0,name,adress);
-        checkAge(age);
         setAge(age);
         setCharge(charge);
         setMovieStore(movieStore);
@@ -42,5 +41,11 @@ public class Employee extends Person implements Serializable{
         if(age<17){
             throw new IllegalArgumentException("Edad inválida, debes tener al menos 17 años para ser empleado");
         }
+    }
+
+    @Override
+    public void setAge(int age){
+        checkAge(age);
+        super.setAge(age);
     }
 }
