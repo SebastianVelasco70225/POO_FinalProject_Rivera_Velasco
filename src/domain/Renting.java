@@ -23,11 +23,11 @@ public class Renting implements Serializable {
     // Constructor
     public Renting(StoreMovie storeMovie, Movie movie, int idAlquiler, ModelRent modelRent,Customer customer, int days, LocalDate startDateRenting) {
         if (movie == null || customer == null ){
-            throw new IllegalArgumentException("Error: el cliente y la pelicula son obligatorios");
+            throw new IllegalArgumentException("El cliente y la pelicula son obligatorios");
         }
 
         if(days <= 0 ){
-            throw new IllegalArgumentException("Error: el numero de dias debe de ser mayor de 0 ");
+            throw new IllegalArgumentException("El numero de dias debe de ser mayor de 0 ");
         }
 
         if(parentalControl(customer, movie)){

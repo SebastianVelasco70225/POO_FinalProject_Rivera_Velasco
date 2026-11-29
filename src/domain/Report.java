@@ -195,11 +195,4 @@ public class Report implements Serializable{
     public void setIsDate(LocalDate isDate) {
         this.isDate = isDate;
     }
-
-    @Override
-    public String toString() {
-        return "Report [id=" + id + ", title=" + title + ", content=" + content + ", type=" + type + ", employee="
-                + employee + "]";
-    }
-    
 }

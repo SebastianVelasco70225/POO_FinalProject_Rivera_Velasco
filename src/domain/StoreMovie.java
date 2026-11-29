@@ -152,7 +152,7 @@ public class StoreMovie implements Serializable {
         }
 
         if(customer == null || !customer.isActive()){
-            throw new IllegalArgumentException("Error: el cliente no esta activo");
+            throw new IllegalArgumentException("El cliente no esta activo");
         }
 
         if (movie != null && movie.isAvailable() && movie.isActive()){
@@ -171,7 +171,7 @@ public class StoreMovie implements Serializable {
             this.voucher.add(newVoucher);
 
         } else {
-            throw new IllegalArgumentException("Error: La película no esta disponible");
+            throw new IllegalArgumentException("La película no esta disponible");
         }
     }
 
@@ -189,7 +189,7 @@ public class StoreMovie implements Serializable {
         Renting renting = searchRenting(idRentig);
 
         if (!renting.isState()){
-            throw new IllegalArgumentException("Error: Este alquiler ya fue devuelto");
+            throw new IllegalArgumentException("Este alquiler ya fue devuelto");
         }
         
         renting.setActualReturnDate(this.currentDate);
@@ -329,7 +329,7 @@ public class StoreMovie implements Serializable {
     public List<Renting> filterByExpectedReturnDate(LocalDate expectedDate){
 
         if(expectedDate == null){
-            throw new IllegalArgumentException("Error fecha invalida");
+            throw new IllegalArgumentException("Fecha invalida");
         }
 
         rentingException();
@@ -622,7 +622,7 @@ public class StoreMovie implements Serializable {
     public void deleteCustomer(int id){
         Customer tempCustomer = searchCustomerById(id);
         if (tempCustomer == null){
-            throw new IllegalArgumentException("Error: el cliente no fue encontrado");
+            throw new IllegalArgumentException("El cliente no fue encontrado");
         }
 
         boolean hasRentings = false;
@@ -728,13 +728,13 @@ public List<Customer> searchCustomersByName(String partialName) {
     
     public void validateNumber(int number){
         if (number <= 0) {
-            throw new IllegalArgumentException("Error: el numero ingresado no puede ser menor a 0");
+            throw new IllegalArgumentException("El numero ingresado no puede ser menor a 0");
         }
     }
 
     public void validateString(String string){
         if (string == null || string.isBlank()){
-            throw new IllegalArgumentException("Error: la cadena es invalida vuelvalo a intentar");
+            throw new IllegalArgumentException("La cadena es invalida vuelvalo a intentar");
         }
     }
 
@@ -750,7 +750,7 @@ public List<Customer> searchCustomersByName(String partialName) {
     public void validatePersonName(String name){
     validateString(name);
     if (!name.trim().matches("^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\\s'-]+$")){
-        throw new IllegalArgumentException("Error: el nombre solo puede contener letras y espacios");
+        throw new IllegalArgumentException("El nombre solo puede contener letras y espacios");
     }
     }
 
