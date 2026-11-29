@@ -31,23 +31,19 @@ public class ModelRent implements Serializable{
     // Method for getting the total price of a renting, based on the days and the movie
     public float calculateTotalPrice(Movie movie, int days, int currentYear){
         float totalPrice = 0 ;
-        totalPrice = priceDays(days) + priceRelease(movie, currentYear);
+        totalPrice = this.basePrice + priceDays(days) + priceRelease(movie, currentYear);
         return totalPrice;
 
     }
 
     // Method for getting the extra price based on the release year of a movie
     public float priceRelease(Movie movie, int currentYear){
-        float extraCost = 0 ;
-        if(movie.getRelease() == currentYear){
-            extraCost = (this.basePrice + ( this.basePrice * 0.2f));
-            return extraCost;
-        } else if (movie.getRelease() < currentYear && movie.getRelease() > (currentYear - 5)){
-            extraCost = this.basePrice;
-            return extraCost;
-        } 
-        extraCost = (this.basePrice - (this.basePrice * 0.3f));
-        return extraCost;
+    if (movie.getRelease() >= currentYear) {
+        return this.basePrice * 0.2f;   
+    } else if (movie.getRelease() > (currentYear - 5)) {
+        return 0;                       
+    }
+    return -(this.basePrice * 0.3f);   
     }
 
     // Method for getting the price per day of a renting

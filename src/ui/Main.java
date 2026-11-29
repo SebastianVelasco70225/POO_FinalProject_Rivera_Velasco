@@ -997,7 +997,7 @@ public class Main {
                         store.createReport(StoreMovie.typeReport.General, employee, content);
                     }
                     break;
-                    case 6:
+                    case 6:exportCsvMenu();
                         break;
                     default : {
                         System.out.println("Opción inválida");
@@ -1006,8 +1006,10 @@ public class Main {
                 }
 
                 // Imprime el reporte recién generado
-                Report lastReport = store.getReports().get(store.getReports().size() - 1);
-                showReports(List.of(lastReport));
+                if(option >= 1 || option < 6){
+                    Report lastReport = store.getReports().get(store.getReports().size() - 1);
+                    showReports(List.of(lastReport));
+                }
 
             } catch (NumberFormatException e) {
                 formatoInvalid();
@@ -1018,7 +1020,7 @@ public class Main {
     }
 
     public static LocalDate[] askDateRange() {
-        int currentYear = LocalDate.now().getYear();
+        int currentYear = store.getCurrentDate().getYear();
         LocalDate hoy = store.getCurrentDate();
         while (true) {
             try {
@@ -1045,7 +1047,7 @@ public class Main {
                 }
 
                 if (start.isAfter(end)){
-                    throw new IllegalArgumentException("La fecha de inicio no puede ser anterior a la de fin");
+                    throw new IllegalArgumentException("La fecha de fin no puede ser anterior a la de inicio");
                 }
                 return new LocalDate[]{start , end};
             } catch (java.time.format.DateTimeParseException e) {

@@ -683,6 +683,9 @@ public List<Customer> searchCustomersByName(String partialName) {
     List<Customer> matches = new ArrayList<>();
 
     for (Customer c : this.customers) {
+        if (!c.isActive()){
+            continue;
+        }
         if (c.getName().trim().toLowerCase().contains(query)) {
             matches.add(c);
         }
