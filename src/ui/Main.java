@@ -1,25 +1,32 @@
 package src.ui;
 import java.io.IOException;
 import java.io.PrintStream;
-import java.lang.annotation.ElementType;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 
 import src.data.FileManager;
 import src.domain.*;
 
 import java.util.Scanner;
 import java.util.List;
-import java.util.ArrayList;
-import java.util.InputMismatchException;
-import java.util.Scanner;
+
 
 public class Main {
 
     public static StoreMovie store = null;
-    public  static Scanner sc= new Scanner(System.in, StandardCharsets.UTF_8);
+    public  static Scanner sc = null;
     public static void main(String[] args) {
 
+        try {
+            if (System.getProperty("os.name").toLowerCase().contains("win")) {
+                new ProcessBuilder("cmd", "/c", "chcp 65001 > nul").inheritIO().start().waitFor();
+            }
+        } catch (Exception ignored) {
+        }
         System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
+        System.setErr(new PrintStream(System.err, true, StandardCharsets.UTF_8));
+        sc = new Scanner(System.in, StandardCharsets.UTF_8);
+
         try {
             store = FileManager.loadStore();
             System.out.println("Cargado exitósamente");
@@ -63,9 +70,9 @@ public class Main {
             break;
             case 4: 
             break;
-            case 5: 
+            case 5: reportsMenu(); 
             break;
-            case 6:
+            case 6: simulateTimeMenu();
             break;
             case 7:try {
                 FileManager.saveStore(store);
@@ -89,7 +96,7 @@ public class Main {
         int option = 0;
         while(option!= 9){ 
             
-            System.out.println(" GESTION DE PELICULAS");
+            System.out.println(" GESTIÓN DE PELÍCULAS");
             System.out.println();
             System.out.println("1. Registrar nueva película/ejemplar");
             System.out.println("2. Listar catálogo completo");
@@ -106,7 +113,7 @@ public class Main {
             switch(option){
                 case 1: newMovie();
                 break;
-                case 2:showCatalog(store.getMovies());
+                case 2:showCatalog(store.getActiveMovies());
                 break;
                 case 3: movieSearch();
                 break;
@@ -145,7 +152,7 @@ public class Main {
             System.out.println("Ingresa los datos de la película");
             System.out.println();
     
-            System.out.println("Título (o dejelo vacio para cancelar): ");
+            System.out.println("Título (o déjelo vacio para cancelar): ");
             String title = sc.nextLine();
             if (title.isBlank()) {
                 return ;
@@ -197,7 +204,7 @@ public class Main {
         while (!back) {
             
             try { 
-            System.out.println("Ingresa el título de la película (o deje en blaco para cancelar)");
+            System.out.println("Ingresa el título de la película (o deje en blanco para cancelar)");
             String title= sc.nextLine();
             if (title.isBlank()){
                 return ;
@@ -212,38 +219,50 @@ public class Main {
     }
 
     public static void categorySearch(){
-        try{
             System.out.println("\n Ingresa la categoría que deseas filtrar");
-            String category=sc.nextLine();
+            String category = sc.nextLine();
 
-            var categoryMovies = store.filterCategory(category, StoreMovie.movieFilter.All);
+        try {
+            var allMovie = store.filterCategory(category, StoreMovie.movieFilter.All);
             System.out.println("\n Todas las películas (Disponibles y no disponibles) de la categoría: " + category);
-            showCatalog(categoryMovies);
+            showCatalog(allMovie);
             
-            categoryMovies = store.filterCategory(category, StoreMovie.movieFilter.Available);
+        } catch (IllegalArgumentException e) {
+            System.out.println("\nTodas las películas de la categoría " + category + ": Ninguna (" + e.getMessage() + ")");
+        }
+        try {
+            
+            var availableMovies = store.filterCategory(category, StoreMovie.movieFilter.Available);
             System.out.println("\n Todas las películas disponibles de la categoría: " + category);
-            showCatalog(categoryMovies);
-
-            categoryMovies = store.filterCategory(category, StoreMovie.movieFilter.Renting);
+            showCatalog(availableMovies);
+        } catch (IllegalArgumentException e) {
+            System.out.println("\nPelículas disponibles de la categoría " + category + ": Ninguna");
+        }
+        try{
+            var rentingMovies = store.filterCategory(category, StoreMovie.movieFilter.Renting);
             System.out.println("\n Todas las películas no disponibles de la categoría: " + category);
-            showCatalog(categoryMovies);
+            showCatalog(rentingMovies);
 
         } catch(IllegalArgumentException e){
-            System.out.println("Error: "+e.getMessage());
+            System.out.println("\nPelículas no disponibles de la categoría " + category + ": Ninguna");
         } 
     }
 
     public static void availableSearch(){
+        try {
+            var availableMovies=store.filterAvailable(StoreMovie.movieFilter.Available);
+            System.out.println("\n Películas disponibles: ");
+            showCatalog(availableMovies);
+            
+        } catch (IllegalArgumentException e) {
+            System.out.println("\n Películas disponibles: Ninguna (" + e.getMessage() + ")");
+        }
         try { 
-        var availableMovies=store.filterAvailable(StoreMovie.movieFilter.Available);
-        System.out.println("\n Películas disponibles: ");
-        showCatalog(availableMovies);
-
-        availableMovies=store.filterAvailable(StoreMovie.movieFilter.Renting);
+        var availableMovies = store.filterAvailable(StoreMovie.movieFilter.Renting);
         System.out.println(" \n Películas no disponibles en el momento:");
         showCatalog(availableMovies);
         } catch (IllegalArgumentException e){
-            System.out.println("Error: "+e.getMessage());
+            System.out.println("\n Películas no disponibles en el momento: Ninguna (" + e.getMessage() + ")");
         }
     }
 
@@ -353,9 +372,9 @@ public class Main {
                     System.out.println(" \n GESTION DE CLIENTES ");
         System.out.println(" Ingrese una de las opciones ");
         System.out.println(" 1: Registrar cliente ");
-        System.out.println(" 2: Lista de clientes (Activos/ Todos ");
+        System.out.println(" 2: Lista de clientes (Activos/ Todos) ");
         System.out.println(" 3: Buscar cliente por (id o nombre )");
-        System.out.println(" 4: Actualizar datos de el cliente ");
+        System.out.println(" 4: Actualizar datos del cliente ");
         System.out.println(" 5: Eliminar cliente ");
         System.out.println(" 6: Consultar historial de alquileres de el cliente ");
         System.out.println(" 7: Volver al menu principal");
@@ -397,7 +416,7 @@ public class Main {
         boolean back = false;
         while (!back) {
             try {
-            System.out.println("Ingresar el id () o ingrese -1 para cancelar");
+            System.out.println("Ingresar el id (o ingrese -1 para cancelar)");
             int id = Integer.parseInt(sc.nextLine());
             if(id == -1){
                 return ;
@@ -448,9 +467,10 @@ public class Main {
     }
 
     public  static  void listCustomerMenu(){
-        System.out.println("Ingrese un ade las opciones: ");
+        System.out.println("Ingrese una de las opciones: ");
         System.out.println(" 1: Para los clientes activos");
-        System.out.println(" 2: Para todos los cliente ");
+        System.out.println(" 2: Para todos los clientes ");
+        System.out.println(" 3: para volver");
 
         boolean back = false;
         while (!back) {
@@ -466,12 +486,13 @@ public class Main {
                     showListCustomer(store.getCustomers());
                     back = true;
                     break;
+                case 3:
+                    return ;
                 default:
                     System.out.println(" Vuelva a intentarlo, ingresando una opcion valida");
                 }
             }catch (NumberFormatException e){
                 formatoInvalid();
-                return;
             } catch (IllegalArgumentException e) {
                 System.out.println("Error: " + e.getMessage());
             }
@@ -483,7 +504,7 @@ public class Main {
         System.out.println(" Ingrese una de las opciones");
         System.out.println("1: Para buscar por id");
         System.out.println("2: Para buscar por nombre");
-
+        System.out.println("3: Para volver");
 
         boolean back = false;
         while (!back) {
@@ -505,7 +526,7 @@ public class Main {
                         showListCustomer(store.searchCustomersByName(name));
                         back = true;
                         break;
-                    case 0:
+                    case 3:
                         return ;
                     default:
                         System.out.println(" Vuelva a intentarlo, ingresando una opcion valida");
@@ -593,7 +614,6 @@ public class Main {
                 back = true;
             } catch (NumberFormatException e) {
                 formatoInvalid();
-                return ;
             } catch (IllegalArgumentException e){
                 System.out.println("Error: " + e.getMessage());
             }
@@ -655,7 +675,7 @@ public class Main {
         boolean back = false;
         while (!back) {
             try {
-                System.out.println("Ingrese el id de la pelicula (0 -1 para cancelar)");
+                System.out.println("Ingrese el id de la pelicula (o ingrese -1 para cancelar)");
                 int idMovie = Integer.parseInt(sc.nextLine());
                 if (idMovie == -1){
                     return ;
@@ -666,7 +686,7 @@ public class Main {
                 int idCustomer = Integer.parseInt(sc.nextLine());
                 var customer = store.searchCustomerById(idCustomer);
     
-                System.out.println("Ingrese el el id de el empleado");
+                System.out.println("Ingrese el id de el empleado");
                 int idEmployee = Integer.parseInt(sc.nextLine());
                 var employee = store.searchEmployeeById(idEmployee);
     
@@ -690,7 +710,7 @@ public class Main {
 
         while (!back) {
             try {
-                System.out.println("Ingrese el id de el alquiler (0 -1 para cancelar)");
+                System.out.println("Ingrese el id de el alquiler (o ingrese -1 para cancelar)");
                 int idRenting = Integer.parseInt(sc.nextLine());
                 if (idRenting == -1){
                     return ;
@@ -794,7 +814,7 @@ public class Main {
             try {
                 System.out.println("Ingrese el nombre completo de el cliente(o deje vacio para cancelar)");
                 String name = sc.nextLine();
-                if(name.equals("")){
+                if(name.isBlank()){
                     return ;
                 }
                 showListRentals(store.filterByCustomer(name));
@@ -868,6 +888,162 @@ public class Main {
         }
     }
 }
+
+
+    // Metodos para que haga la parte de el modulo 4 Aqui le dejo el espacio 
+
+
+
+
+
+
+
+    // Modulo 5 (Reportes y exportacion)
+    public static void reportsMenu() {
+        boolean back = false;
+
+        while (!back) {
+            System.out.println("\n--- REPORTES Y EXPORTACIÓN ---");
+            System.out.println("1. Generar reporte financiero");
+            System.out.println("2. Generar reporte de inventario");
+            System.out.println("3. Generar reporte de alquileres por fecha");
+            System.out.println("4. Generar reporte de devoluciones por fecha");
+            System.out.println("5. Generar reporte general (nota manual)");
+            System.out.println("6. Ver historial de reportes generados");
+            System.out.println("0. Volver al menú principal");
+
+            try {
+                int option = Integer.parseInt(sc.nextLine());
+                if (option == 0) {
+                    return;
+                }
+                if (option == 6) {
+                    showReports(store.getReports());
+                    continue;
+                }
+                if (option < 1 || option > 5){
+                    System.out.println("Opcion invalida");
+                    continue;
+                }
+                System.out.println("Ingrese el ID del empleado que genera el reporte (o -1 para cancelar):");
+                int idEmployee = Integer.parseInt(sc.nextLine());
+                if (idEmployee == -1) return;
+                Employee employee = store.searchEmployeeById(idEmployee);
+
+                switch (option) {
+                    case 1 : store.createReport(StoreMovie.typeReport.Financial, employee);
+                    break;
+                    case 2 : store.createReport(StoreMovie.typeReport.Inventory, employee);
+                    break;
+                    case 3 : {
+                        LocalDate[] dates = askDateRange();
+                        if (dates == null) continue;
+                        store.createReport(StoreMovie.typeReport.Rentals, employee, dates[0], dates[1]);
+                    }
+                    break;
+                    case 4 :{
+                        LocalDate[] dates = askDateRange();
+                        if (dates == null) continue;
+                        store.createReport(StoreMovie.typeReport.Returns, employee, dates[0], dates[1]);
+                    }
+                    break;
+                    case 5 : {
+                        System.out.println("Ingrese el contenido del reporte general:");
+                        String content = sc.nextLine();
+                        store.createReport(StoreMovie.typeReport.General, employee, content);
+                    }
+                    break;
+                    default : {
+                        System.out.println("Opción inválida");
+                        continue;
+                    }
+                }
+
+                // Imprime el reporte recién generado
+                Report lastReport = store.getReports().get(store.getReports().size() - 1);
+                showReports(List.of(lastReport));
+
+            } catch (NumberFormatException e) {
+                formatoInvalid();
+            } catch (IllegalArgumentException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
+    }
+
+    public static LocalDate[] askDateRange() {
+        while (true) {
+            try {
+                System.out.println("Ingrese la fecha de inicio (AAAA-MM-DD) o deje vacío para cancelar:");
+                String startStr = sc.nextLine();
+                if (startStr.isBlank()) return null;
+
+                System.out.println("Ingrese la fecha de fin (AAAA-MM-DD):");
+                String endStr = sc.nextLine();
+
+                return new LocalDate[]{LocalDate.parse(startStr.trim()), LocalDate.parse(endStr.trim())};
+            } catch (java.time.format.DateTimeParseException e) {
+                System.out.println("Error: Formato de fecha inválido. Use AAAA-MM-DD.");
+            }
+        }
+    }
+
+    public static void showReports(List<Report> reports) {
+        if (reports == null || reports.isEmpty()) {
+            System.out.println("No hay reportes registrados.");
+            return;
+        }
+        for (Report r : reports) {
+            System.out.println("========================================");
+            System.out.println("ID Reporte: " + r.getId() + " | Tipo: " + r.getType());
+            System.out.println("Título: " + r.getTitle());
+            System.out.println("Fecha: " + r.getIsDate() + " | Generado por: " + r.getEmployee().getName());
+            System.out.println("----------------------------------------");
+            System.out.println(r.getContent());
+            System.out.println("========================================");
+        }
+    }
+
+    public static void simulateTimeMenu() {
+    boolean back = false;
+
+    while (!back) {
+        System.out.println("\n--- SIMULAR PASO DEL TIEMPO ---");
+        System.out.println("Fecha actual del sistema: " + store.getCurrentDate());
+        System.out.println("1. Avanzar 1 día");
+        System.out.println("2. Avanzar una cantidad específica de días");
+        System.out.println("0. Volver");
+
+        try {
+            int option = Integer.parseInt(sc.nextLine());
+            switch (option) {
+                case 1:
+                    store.advanceDays(1);
+                    System.out.println("Nueva fecha actual: " + store.getCurrentDate());
+                    back = true;
+                    break;
+                case 2:
+                    System.out.println("Ingrese cuántos días desea avanzar:");
+                    int days = Integer.parseInt(sc.nextLine());
+                    store.advanceDays(days);
+                    System.out.println("Nueva fecha actual: " + store.getCurrentDate());
+                    back = true;
+                    break;
+                case 0:
+                    back = true;
+                    break;
+                default:
+                    System.out.println("Opción inválida");
+                    break;
+            }
+        } catch (NumberFormatException e) {
+            formatoInvalid();
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}
+
 
     public static  void formatoInvalid (){
         System.out.println("Vuelva a intentarlo, ingresando los datos en el formato correcto");
